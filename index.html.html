@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRI RAJ GURU AGENCIES — POS Invoice Machine</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --petrol: #0284c7;
+    --diesel: #4f46e5;
+    --oil: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --border: #e2e8f0;
+    --danger: #dc2626;
+    --warn: #b45309;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  /* Top Header Block */
+  .agency-header {
+    background: linear-gradient(135deg, #0f172a, #115e59);
+    color: #fff;
+    padding: 14px 20px;
+    border-bottom: 4px solid #f59e0b;
+  }
+  .agency-top {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .agency-title { font-size: 1.35rem; font-weight: 900; letter-spacing: 0.4px; }
+  .agency-sub { font-size: 0.85rem; color: #e2e8f0; margin-top: 2px; }
+  .agency-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    font-size: 0.82rem;
+    margin-top: 8px;
+    background: rgba(255,255,255,0.1);
+    padding: 7px 12px;
+    border-radius: 8px;
+  }
+  .nav-tabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .nav-btn {
+    background: rgba(255,255,255,0.18);
+    color: #fff;
+    border: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.84rem;
+  }
+  .nav-btn.active { background: #fff; color: var(--primary-dark); }
+
+  .container { max-width: 1280px; margin: 0 auto; padding: 16px; }
+
+  /* Employee / Audit Strip */
+  .emp-strip {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+  .emp-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  .emp-controls input, .emp-controls select { width: auto; padding: 6px 10px; font-size: 0.84rem; }
+
+  /* Category Bar */
+  .cat-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
+  @media (max-width: 720px) { .cat-bar { grid-template-columns: 1fr; } }
+  .cat-card {
+    background: #fff;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .cat-card.active.petrol { border-color: var(--petrol); background: #f0f9ff; }
+  .cat-card.active.diesel { border-color: var(--diesel); background: #eef2ff; }
+  .cat-card.active.oil { border-color: var(--oil); background: #fffbeb; }
+  .cat-title { font-weight: 800; font-size: 1rem; }
+  .cat-sub { font-size: 0.78rem; color: var(--muted); }
+  .cat-badge { font-weight: 800; font-size: 0.9rem; padding: 4px 10px; border-radius: 999px; background: #e2e8f0; }
+
+  .pos-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .pos-grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 16px;
+  }
+  .card h2 { font-size: 1rem; margin-bottom: 12px; color: var(--primary-dark); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+
+  .item-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .item-btn {
+    background: #f8fafc; border: 1.5px solid var(--border); border-radius: 8px;
+    padding: 12px; text-align: left; cursor: pointer;
+  }
+  .item-btn:hover { border-color: var(--primary); background: #f0fdfa; }
+  .item-name { font-weight: 700; font-size: 0.92rem; }
+  .item-price { color: var(--primary); font-weight: 800; font-size: 1rem; margin-top: 4px; }
+  .item-gst { font-size: 0.72rem; color: var(--muted); margin-top: 2px; }
+
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  .form-row-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+  input, select {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px;
+    font-size: 0.88rem; width: 100%;
+  }
+  .btn {
+    background: var(--primary); color: #fff; border: none; padding: 9px 14px;
+    border-radius: 6px; cursor: pointer; font-weight: 700; font-size: 0.86rem;
+  }
+  .btn:hover { background: var(--primary-dark); }
+  .btn-outline { background: #fff; color: var(--primary); border: 1px solid var(--primary); }
+  .btn-danger { background: var(--danger); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+  th { text-align: left; padding: 7px 6px; border-bottom: 1px solid var(--border); color: var(--muted); font-size: 0.76rem; }
+  td { padding: 7px 6px; border-bottom: 1px solid #f1f5f9; vertical-align: middle; }
+
+  .totals { margin-top: 10px; border-top: 1px dashed #94a3b8; padding-top: 10px; font-size: 0.9rem; }
+  .tot-line { display: flex; justify-content: space-between; margin-bottom: 4px; }
+  .grand-total { font-size: 1.25rem; font-weight: 800; color: var(--primary-dark); margin-top: 6px; padding-top: 6px; border-top: 2px solid var(--text); }
+
+  .pay-modes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 12px 0; }
+  .pay-btn {
+    padding: 8px 4px; border: 1.5px solid var(--border); border-radius: 6px;
+    background: #fff; cursor: pointer; font-weight: 600; font-size: 0.82rem;
+  }
+  .pay-btn.active { border-color: var(--primary); background: #ccfbf1; color: var(--primary-dark); }
+
+  .action-btns { display: grid; grid-template-columns: 1fr 1.6fr; gap: 8px; }
+  .btn-print { padding: 12px; font-size: 0.98rem; }
+
+  .filters { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+  .filters > * { width: auto; }
+  .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 14px; }
+  .stat-card { background: var(--card); border-radius: 10px; padding: 14px; border-left: 4px solid var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .stat-label { font-size: 0.78rem; color: var(--muted); }
+  .stat-val { font-size: 1.25rem; font-weight: 800; margin-top: 4px; }
+
+  .tag-edited { background: #fef3c7; color: #92400e; padding: 2px 6px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; }
+  .hidden { display: none !important; }
+
+  /* Thermal Receipt */
+  #print-area { display: none; }
+  @media print {
+    body * { visibility: hidden; }
+    #print-area, #print-area * { visibility: visible; }
+    #print-area {
+      display: block !important;
+      position: absolute; left: 0; top: 0;
+      width: 78mm; padding: 4mm;
+      font-family: 'Courier New', monospace; font-size: 11.5px; color: #000;
+    }
+    .r-center { text-align: center; }
+    .r-line { border-top: 1px dashed #000; margin: 5px 0; }
+    .r-row { display: flex; justify-content: space-between; margin: 2px 0; }
+    .r-bold { font-weight: bold; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOP AGENCY HEADER -->
+<div class="agency-header">
+  <div class="agency-top">
+    <div>
+      <div class="agency-title">SRI RAJ GURU AGENCIES</div>
+      <div class="agency-sub">Dealer: Bharat Petroleum Corporation Ltd. &nbsp;|&nbsp; 287, Jamath Road, Vaniyambadi, TPT Dt.</div>
+      <div class="agency-meta">
+        <span><strong>TIN:</strong> 33184642849</span>
+        <span><strong>GSTIN:</strong> 33APMPM0261L1ZT</span>
+        <span><strong>Cell:</strong> 9952681624 / 9443220713</span>
+      </div>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-btn active" onclick="showTab('pos')">Invoice Screen</button>
+      <button class="nav-btn" onclick="showTab('statement')">Month & Day Statement</button>
+      <button class="nav-btn" onclick="showTab('audit')">Edit Audit Log <span id="audit-count-badge"></span></button>
+      <button class="nav-btn" onclick="showTab('numbers')">Series Settings</button>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <!-- Employee / Machine Operator Bar -->
+  <div class="emp-strip">
+    <div class="emp-controls">
+      <strong>Operator / Staff:</strong>
+      <select id="active-operator" onchange="switchOperator()">
+        <option value="Murugan">Murugan</option>
+        <option value="Ajith">Ajith</option>
+        <option value="Tamil">Tamil</option>
+        <option value="Sankar">Sankar</option>
+        <option value="Lokesh">Lokesh</option>
+        <option value="Munuswamy">Munuswamy</option>
+        <option value="Sankari">Sankari</option>
+        <option value="Kalaiselvi">Kalaiselvi</option>
+        <option value="Devi">Devi</option>
+        <option value="Rhyal">Rhyal</option>
+        <option value="Hemanth">Hemanth</option>
+        <option value="Raja">Raja</option>
+        <option value="Bhuvan 1">Bhuvan 1</option>
+        <option value="Bhuvan 2">Bhuvan 2</option>
+        <option value="Bhuvan 3">Bhuvan 3</option>
+      </select>
+      <input type="text" id="machine-id" value="POS-MACHINE-01" onchange="saveState()" title="Machine ID">
+    </div>
+    <div class="emp-controls">
+      <button class="btn btn-outline" onclick="exportAuditJSON()">⬇ Export Tamper-Proof Log</button>
+    </div>
+  </div>
+
+  <!-- 3 Separate Category Switchers -->
+  <div class="cat-bar">
+    <div class="cat-card petrol active" id="cat-PETROL" onclick="selectCategory('PETROL')">
+      <div>
+        <div class="cat-title">⛽ PETROL</div>
+        <div class="cat-sub">HSN: 27101241 | No GST</div>
+      </div>
+      <div class="cat-badge" id="badge-PETROL">1</div>
+    </div>
+    <div class="cat-card diesel" id="cat-DIESEL" onclick="selectCategory('DIESEL')">
+      <div>
+        <div class="cat-title">🛢️ DIESEL</div>
+        <div class="cat-sub">HSN: 27101944 | No GST</div>
+      </div>
+      <div class="cat-badge" id="badge-DIESEL">1</div>
+    </div>
+    <div class="cat-card oil" id="cat-OIL" onclick="selectCategory('OIL')">
+      <div>
+        <div class="cat-title">🧴 OIL / LUBRICANTS</div>
+        <div class="cat-sub">HSN: 27101971 | CGST + SGST</div>
+      </div>
+      <div class="cat-badge" id="badge-OIL">1</div>
+    </div>
+  </div>
+
+  <!-- TAB 1: INVOICE / BILLING -->
+  <div id="tab-pos" class="pos-grid">
+    <div class="card">
+      <h2><span id="items-heading">PETROL Items</span> <span style="font-size:0.78rem;color:var(--muted)">Tap to add</span></h2>
+      <div class="item-grid" id="item-grid"></div>
+
+      <h2 style="margin-top:18px;font-size:0.92rem;">Custom Entry</h2>
+      <div class="form-row-3">
+        <input type="text" id="c-name" placeholder="Item Name">
+        <input type="text" id="c-hsn" placeholder="HSN Code">
+        <input type="number" id="c-rate" placeholder="Rate ₹" step="0.01">
+      </div>
+      <div class="form-row-3">
+        <input type="number" id="c-qty" placeholder="Qty" value="1" step="0.01">
+        <select id="c-gst">
+          <option value="0">0% GST</option>
+          <option value="5">5% GST</option>
+          <option value="12">12% GST</option>
+          <option value="18">18% GST</option>
+          <option value="28">28% GST</option>
+        </select>
+        <button class="btn" onclick="addCustomItem()">+ Add</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Current Invoice — <span id="cart-cat-label">PETROL</span></h2>
+      <div class="form-grid">
+        <div>
+          <label style="font-size:0.75rem;color:var(--muted)">Invoice No (Number Only)</label>
+          <input type="number" id="bill-no-input" min="1" style="font-weight:800;">
+        </div>
+        <div>
+          <label style="font-size:0.75rem;color:var(--muted)">Invoice Date</label>
+          <input type="date" id="bill-date">
+        </div>
+      </div>
+      <div class="form-grid">
+        <input type="text" id="cust-name" placeholder="Customer / Vehicle (Optional)">
+        <input type="text" id="cust-gst" placeholder="GSTIN (For GST Claim)">
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Item & HSN</th><th>Qty</th><th style="text-align:right">Amt ₹</th><th></th></tr>
+        </thead>
+        <tbody id="cart-body">
+          <tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;">No items added</td></tr>
+        </tbody>
+      </table>
+
+      <div class="totals" id="totals-box"></div>
+
+      <div class="pay-modes">
+        <button class="pay-btn active" onclick="setPay('Cash', this)">Cash</button>
+        <button class="pay-btn" onclick="setPay('UPI/GPay', this)">UPI/GPay</button>
+        <button class="pay-btn" onclick="setPay('Card', this)">Card</button>
+        <button class="pay-btn" onclick="setPay('Credit', this)">Credit</button>
+      </div>
+
+      <div class="action-btns">
+        <button class="btn btn-outline" onclick="clearCart()">Clear</button>
+        <button class="btn btn-print" onclick="saveAndPrint()">🖨️ Save & Print Invoice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: MONTH & DAY STATEMENT -->
+  <div id="tab-statement" class="hidden">
+    <div class="card">
+      <h2>Month & Day Full Statement (FY Apr–Mar)</h2>
+      <div class="filters">
+        <select id="f-cat" onchange="renderStatement()">
+          <option value="ALL">All Categories</option>
+          <option value="PETROL">Petrol Only</option>
+          <option value="DIESEL">Diesel Only</option>
+          <option value="OIL">Oil Only</option>
+        </select>
+        <select id="f-month" onchange="renderStatement()">
+          <option value="ALL">Full FY (Apr–Mar)</option>
+          <option value="2026-04">April 2026</option>
+          <option value="2026-05">May 2026</option>
+          <option value="2026-06">June 2026</option>
+          <option value="2026-07">July 2026</option>
+          <option value="2026-08">August 2026</option>
+          <option value="2026-09">September 2026</option>
+          <option value="2026-10">October 2026</option>
+          <option value="2026-11">November 2026</option>
+          <option value="2026-12">December 2026</option>
+          <option value="2027-01">January 2027</option>
+          <option value="2027-02">February 2027</option>
+          <option value="2027-03">March 2027</option>
+        </select>
+        <input type="date" id="f-day" onchange="renderStatement()">
+        <button class="btn btn-outline" onclick="document.getElementById('f-day').value='';renderStatement()">Clear Day</button>
+        <button class="btn" onclick="exportCSV()">⬇ Export Statement CSV</button>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Invoices Count</div><div class="stat-val" id="s-count">0</div></div>
+        <div class="stat-card"><div class="stat-label">Invoice No Range</div><div class="stat-val" id="s-range">-</div></div>
+        <div class="stat-card"><div class="stat-label">Total Sales (₹)</div><div class="stat-val" id="s-sales">₹0.00</div></div>
+        <div class="stat-card"><div class="stat-label">Oil GST (CGST+SGST)</div><div class="stat-val" id="s-gst">₹0.00</div></div>
+      </div>
+
+      <h3 style="font-size:0.95rem;margin-bottom:8px;color:var(--primary-dark)">Month-wise Summary</h3>
+      <div style="overflow-x:auto;margin-bottom:18px;">
+        <table>
+          <thead>
+            <tr>
+              <th>Month</th>
+              <th>Petrol Invoices & Range</th><th style="text-align:right">Petrol ₹</th>
+              <th>Diesel Invoices & Range</th><th style="text-align:right">Diesel ₹</th>
+              <th>Oil Invoices & Range</th><th style="text-align:right">Oil ₹</th>
+              <th style="text-align:right">Month Total ₹</th>
+            </tr>
+          </thead>
+          <tbody id="month-summary-body"></tbody>
+        </table>
+      </div>
+
+      <h3 style="font-size:0.95rem;margin-bottom:8px;color:var(--primary-dark)">Invoice-by-Invoice Statement (Click Edit to Audit)</h3>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Category</th><th>Invoice No</th><th>Date</th><th>Staff</th><th>Customer</th>
+              <th>Mode</th><th style="text-align:right">Taxable ₹</th><th style="text-align:right">GST ₹</th>
+              <th style="text-align:right">Total ₹</th><th>Status</th><th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="statement-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 3: EDIT AUDIT LOG -->
+  <div id="tab-audit" class="hidden">
+    <div class="card">
+      <h2>Employee Edit & Activity Audit Log (Cannot Be Hidden)</h2>
+      <p style="font-size:0.86rem;color:var(--muted);margin-bottom:12px;">
+        Every invoice edit, series change, or reset attempt records the <strong>Staff Name</strong>, <strong>Machine ID</strong>, <strong>Timestamp</strong>, and <strong>Before → After values</strong>.
+      </p>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Time</th><th>Staff</th><th>Machine</th><th>Action</th><th>Invoice Ref</th><th>Details (Before → After)</th>
+            </tr>
+          </thead>
+          <tbody id="audit-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 4: SERIES SETTINGS -->
+  <div id="tab-numbers" class="hidden">
+    <div class="card">
+      <h2>Next Invoice Number Continuation (e.g., After 3500 → 3501)</h2>
+      <div class="form-row-3">
+        <div><label style="font-size:0.8rem;font-weight:700">Petrol Next Invoice No</label><input type="number" id="next-PETROL" min="1"></div>
+        <div><label style="font-size:0.8rem;font-weight:700">Diesel Next Invoice No</label><input type="number" id="next-DIESEL" min="1"></div>
+        <div><label style="font-size:0.8rem;font-weight:700">Oil Next Invoice No</label><input type="number" id="next-OIL" min="1"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn" onclick="saveNextSeries()">Save Next Invoice Numbers</button>
+        <button class="btn btn-danger" onclick="resetAll()">Reset All Data (Logged)</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="print-area"></div>
+
+<script>
+  const AGENCY = {
+    name: "SRI RAJ GURU AGENCIES",
+    dealer: "Bharat Petroleum Corporation Ltd.",
+    address: "287, Jamath Road, Vaniyambadi, TPT Dt.",
+    tin: "33184642849",
+    gstin: "33APMPM0261L1ZT",
+    cell: "9952681624 / 9443220713"
+  };
+
+  const CATALOG = {
+    PETROL: [{ name: "Petrol (1 Ltr)", hsn: "27101241", rate: 109.68, gst: 0 }],
+    DIESEL: [{ name: "Diesel (1 Ltr)", hsn: "27101944", rate: 101.45, gst: 0 }],
+    OIL: [
+      { name: "Oil", hsn: "27101971", rate: 340, gst: 18 },
+      { name: "Engine Oil", hsn: "27101971", rate: 380, gst: 18 },
+      { name: "4T+", hsn: "27101971", rate: 387, gst: 18 },
+      { name: "Coolant Oil", hsn: "38200000", rate: 300, gst: 18 }
+    ]
+  };
+
+  const FY_MONTHS = [
+    ["2026-04", "April 2026"], ["2026-05", "May 2026"], ["2026-06", "June 2026"],
+    ["2026-07", "July 2026"], ["2026-08", "August 2026"], ["2026-09", "September 2026"],
+    ["2026-10", "October 2026"], ["2026-11", "November 2026"], ["2026-12", "December 2026"],
+    ["2027-01", "January 2027"], ["2027-02", "February 2027"], ["2027-03", "March 2027"]
+  ];
+
+  let currentCat = "PETROL";
+  let cart = [];
+  let payMode = "Cash";
+  let state = JSON.parse(localStorage.getItem("rajguru_agencies_pos_v4") || "null") || {
+    operator: "Murugan",
+    machine: "POS-MACHINE-01",
+    nextNo: { PETROL: 1, DIESEL: 1, OIL: 1 },
+    bills: [],
+    auditLog: []
+  };
+
+  document.getElementById("bill-date").value = new Date().toISOString().split("T")[0];
+  document.getElementById("active-operator").value = state.operator || "Murugan";
+  document.getElementById("machine-id").value = state.machine || "POS-MACHINE-01";
+
+  function saveState() {
+    state.operator = document.getElementById("active-operator").value;
+    state.machine = document.getElementById("machine-id").value.trim() || "POS-MACHINE-01";
+    localStorage.setItem("rajguru_agencies_pos_v4", JSON.stringify(state));
+    updateAuditBadge();
+  }
+
+  function addAudit(action, ref, details) {
+    state.auditLog.unshift({
+      time: new Date().toLocaleString("en-IN"),
+      staff: state.operator,
+      machine: state.machine,
+      action,
+      ref,
+      details
+    });
+    saveState();
+  }
+
+  function switchOperator() {
+    const prev = state.operator;
+    saveState();
+    addAudit("OPERATOR_SWITCH", "SESSION", `${prev} → ${state.operator}`);
+  }
+
+  function updateAuditBadge() {
+    const el = document.getElementById("audit-count-badge");
+    el.innerText = state.auditLog.length ? `(${state.auditLog.length})` : "";
+  }
+
+  function selectCategory(cat) {
+    currentCat = cat;
+    cart = [];
+    ["PETROL", "DIESEL", "OIL"].forEach(c => {
+      document.getElementById("cat-" + c).classList.toggle("active", c === cat);
+    });
+    document.getElementById("items-heading").innerText = cat + " Items";
+    document.getElementById("cart-cat-label").innerText = cat;
+    document.getElementById("c-hsn").value = cat === "PETROL" ? "27101241" : (cat === "DIESEL" ? "27101944" : "27101971");
+    renderItems();
+    renderCart();
+    syncBillNoInput();
+  }
+
+  function syncBillNoInput() {
+    document.getElementById("bill-no-input").value = state.nextNo[currentCat] || 1;
+    ["PETROL", "DIESEL", "OIL"].forEach(c => {
+      document.getElementById("badge-" + c).innerText = (state.nextNo[c] || 1);
+      const inp = document.getElementById("next-" + c);
+      if (inp) inp.value = state.nextNo[c] || 1;
+    });
+  }
+
+  function renderItems() {
+    document.getElementById("item-grid").innerHTML = CATALOG[currentCat].map((item, i) => `
+      <button class="item-btn" onclick="addCatalogItem(${i})">
+        <div class="item-name">${item.name}</div>
+        <div class="item-price">₹${item.rate.toFixed(2)}</div>
+        <div class="item-gst">HSN: <strong>${item.hsn}</strong></div>
+        <div class="item-gst">${currentCat === "OIL" && item.gst > 0 ? item.gst + "% GST (CGST+SGST)" : "No GST"}</div>
+      </button>
+    `).join("");
+  }
+
+  function addCatalogItem(i) {
+    const item = { ...CATALOG[currentCat][i] };
+    if (currentCat !== "OIL") item.gst = 0;
+    const ex = cart.find(x => x.name === item.name && x.rate === item.rate);
+    if (ex) ex.qty += 1;
+    else cart.push({ ...item, qty: 1 });
+    renderCart();
+  }
+
+  function addCustomItem() {
+    const name = document.getElementById("c-name").value.trim();
+    const hsn = document.getElementById("c-hsn").value.trim() || "-";
+    const rate = parseFloat(document.getElementById("c-rate").value);
+    const qty = parseFloat(document.getElementById("c-qty").value) || 1;
+    const gst = currentCat === "OIL" ? (parseFloat(document.getElementById("c-gst").value) || 0) : 0;
+    if (!name || isNaN(rate) || rate <= 0) { alert("Enter valid Item Name and Rate"); return; }
+    cart.push({ name, hsn, rate, qty, gst });
+    document.getElementById("c-name").value = "";
+    document.getElementById("c-rate").value = "";
+    document.getElementById("c-qty").value = "1";
+    renderCart();
+  }
+
+  function changeQty(i, d) {
+    cart[i].qty = Math.round((cart[i].qty + d) * 100) / 100;
+    if (cart[i].qty <= 0) cart.splice(i, 1);
+    renderCart();
+  }
+
+  function removeItem(i) { cart.splice(i, 1); renderCart(); }
+  function clearCart() { cart = []; renderCart(); }
+
+  function setPay(m, el) {
+    payMode = m;
+    document.querySelectorAll(".pay-btn").forEach(b => b.classList.remove("active"));
+    el.classList.add("active");
+  }
+
+  function calcTotals() {
+    let sub = 0, gstTotal = 0;
+    cart.forEach(c => {
+      const lineSub = c.rate * c.qty;
+      const gstRate = currentCat === "OIL" ? (c.gst || 0) : 0;
+      sub += lineSub;
+      gstTotal += lineSub * (gstRate / 100);
+    });
+    return {
+      sub,
+      cgst: currentCat === "OIL" ? gstTotal / 2 : 0,
+      sgst: currentCat === "OIL" ? gstTotal / 2 : 0,
+      gstTotal,
+      grand: sub + gstTotal
+    };
+  }
+
+  function renderCart() {
+    const tbody = document.getElementById("cart-body");
+    if (!cart.length) {
+      tbody.innerHTML = '<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:16px;">No items added</td></tr>';
+    } else {
+      tbody.innerHTML = cart.map((c, i) => {
+        const gRate = currentCat === "OIL" ? (c.gst || 0) : 0;
+        const amt = c.rate * c.qty * (1 + gRate / 100);
+        return `<tr>
+          <td><strong>${c.name}</strong><br><span style="font-size:0.72rem;color:var(--muted)">HSN: ${c.hsn || "-"} | ₹${c.rate}${currentCat === "OIL" ? " | GST " + gRate + "%" : ""}</span></td>
+          <td><button onclick="changeQty(${i},-1)">-</button> ${c.qty} <button onclick="changeQty(${i},1)">+</button></td>
+          <td style="text-align:right;font-weight:700">₹${amt.toFixed(2)}</td>
+          <td><button style="border:none;background:none;color:var(--danger);cursor:pointer" onclick="removeItem(${i})">✕</button></td>
+        </tr>`;
+      }).join("");
+    }
+    const t = calcTotals();
+    const gstLines = currentCat === "OIL"
+      ? `<div class="tot-line"><span>CGST</span><span>₹${t.cgst.toFixed(2)}</span></div>
+         <div class="tot-line"><span>SGST</span><span>₹${t.sgst.toFixed(2)}</span></div>`
+      : `<div class="tot-line" style="color:var(--muted)"><span>GST</span><span>Not Applicable (${currentCat})</span></div>`;
+
+    document.getElementById("totals-box").innerHTML = `
+      <div class="tot-line"><span>Taxable Value</span><span>₹${t.sub.toFixed(2)}</span></div>
+      ${gstLines}
+      <div class="tot-line grand-total"><span>TOTAL</span><span>₹${t.grand.toFixed(2)}</span></div>
+    `;
+  }
+
+  function saveAndPrint() {
+    if (!cart.length) { alert("Add at least 1 item."); return; }
+    saveState();
+    const billNo = parseInt(document.getElementById("bill-no-input").value, 10) || state.nextNo[currentCat];
+    const date = document.getElementById("bill-date").value;
+    const customer = document.getElementById("cust-name").value.trim() || "Walk-in";
+    const gstin = document.getElementById("cust-gst").value.trim();
+    const t = calcTotals();
+
+    const bill = {
+      id: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      category: currentCat,
+      no: billNo,
+      date,
+      month: date.slice(0, 7),
+      staff: state.operator,
+      machine: state.machine,
+      customer,
+      gstin,
+      mode: payMode,
+      items: JSON.parse(JSON.stringify(cart)),
+      taxable: t.sub,
+      cgst: t.cgst,
+      sgst: t.sgst,
+      gstTotal: t.gstTotal,
+      total: t.grand,
+      edited: false
+    };
+
+    state.bills.push(bill);
+    state.nextNo[currentCat] = billNo + 1;
+    addAudit("INVOICE_CREATED", `${bill.category}-${bill.no}`, `Total ₹${bill.total.toFixed(2)} (${bill.mode})`);
+
+    const rows = bill.items.map(it => {
+      const gRate = bill.category === "OIL" ? (it.gst || 0) : 0;
+      return `<div class="r-row"><span>${it.name}<br><small>HSN:${it.hsn || "-"} (${it.qty}x${it.rate})</small></span><span>${(it.qty*it.rate*(1+gRate/100)).toFixed(2)}</span></div>`;
+    }).join("");
+
+    const gstReceipt = bill.category === "OIL"
+      ? `<div class="r-row"><span>CGST</span><span>${bill.cgst.toFixed(2)}</span></div>
+         <div class="r-row"><span>SGST</span><span>${bill.sgst.toFixed(2)}</span></div>`
+      : "";
+
+    document.getElementById("print-area").innerHTML = `
+      <div class="r-center r-bold" style="font-size:14px;">${AGENCY.name}</div>
+      <div class="r-center">${AGENCY.dealer}</div>
+      <div class="r-center">${AGENCY.address}</div>
+      <div class="r-center">TIN: ${AGENCY.tin} | GSTIN: ${AGENCY.gstin}</div>
+      <div class="r-center">Cell: ${AGENCY.cell}</div>
+      <div class="r-line"></div>
+      <div class="r-center r-bold" style="font-size:13px;">INVOICE</div>
+      <div class="r-center r-bold" style="font-size:15px;">${bill.no}</div>
+      <div class="r-row"><span>Date: ${bill.date}</span><span>Staff: ${bill.staff}</span></div>
+      <div class="r-row"><span>Customer: ${bill.customer}</span><span>${bill.mode}</span></div>
+      ${bill.gstin ? `<div class="r-center">Cust GSTIN: ${bill.gstin}</div>` : ""}
+      <div class="r-line"></div>
+      ${rows}
+      <div class="r-line"></div>
+      <div class="r-row"><span>Taxable</span><span>${bill.taxable.toFixed(2)}</span></div>
+      ${gstReceipt}
+      <div class="r-row r-bold" style="font-size:13.5px;"><span>TOTAL</span><span>₹${bill.total.toFixed(2)}</span></div>
+      <div class="r-line"></div>
+      <div class="r-center">Thank You! Visit Again.</div>
+    `;
+
+    clearCart();
+    document.getElementById("cust-name").value = "";
+    document.getElementById("cust-gst").value = "";
+    syncBillNoInput();
+    window.print();
+  }
+
+  function editBill(id) {
+    const b = state.bills.find(x => x.id === id);
+    if (!b) return;
+    const oldSummary = `Cust=${b.customer}, Mode=${b.mode}, Total=₹${b.total.toFixed(2)}`;
+    const newCust = prompt("Customer / Vehicle Name:", b.customer);
+    if (newCust === null) return;
+    const newMode = prompt("Payment Mode (Cash / UPI/GPay / Card / Credit):", b.mode);
+    if (newMode === null) return;
+    const newTotal = parseFloat(prompt("New Total Amount (₹):", b.total.toFixed(2)));
+    if (isNaN(newTotal) || newTotal <= 0) { alert("Invalid amount"); return; }
+
+    b.customer = newCust.trim() || "Walk-in";
+    b.mode = newMode.trim() || b.mode;
+    if (b.category === "OIL") {
+      b.gstTotal = +(newTotal - (newTotal / 1.18)).toFixed(2);
+      b.taxable = +(newTotal - b.gstTotal).toFixed(2);
+      b.cgst = +(b.gstTotal / 2).toFixed(2);
+      b.sgst = +(b.gstTotal / 2).toFixed(2);
+    } else {
+      b.taxable = newTotal;
+      b.gstTotal = 0; b.cgst = 0; b.sgst = 0;
+    }
+    b.total = newTotal;
+    b.edited = true;
+    b.lastEditedBy = state.operator;
+    b.lastEditedAt = new Date().toLocaleString("en-IN");
+
+    addAudit("INVOICE_EDITED", `${b.category}-${b.no}`, `${oldSummary} → Cust=${b.customer}, Mode=${b.mode}, Total=₹${b.total.toFixed(2)}`);
+    renderStatement();
+  }
+
+  function showTab(tab) {
+    ["pos", "statement", "audit", "numbers"].forEach(t => {
+      document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+    });
+    document.querySelectorAll(".nav-btn").forEach((b, i) => {
+      b.classList.toggle("active", (tab==="pos"&&i===0)||(tab==="statement"&&i===1)||(tab==="audit"&&i===2)||(tab==="numbers"&&i===3));
+    });
+    if (tab === "statement") renderStatement();
+    if (tab === "audit") renderAudit();
+    if (tab === "numbers") syncBillNoInput();
+  }
+
+  function catSummary(list, cat) {
+    const sub = list.filter(b => b.category === cat);
+    if (!sub.length) return { count: 0, range: "-", total: 0 };
+    const nums = sub.map(b => b.no);
+    return { count: sub.length, range: `${Math.min(...nums)}–${Math.max(...nums)}`, total: sub.reduce((a, b) => a + b.total, 0) };
+  }
+
+  function renderStatement() {
+    const fCat = document.getElementById("f-cat").value;
+    const fMonth = document.getElementById("f-month").value;
+    const fDay = document.getElementById("f-day").value;
+
+    const filtered = state.bills.filter(b => {
+      if (fCat !== "ALL" && b.category !== fCat) return false;
+      if (fMonth !== "ALL" && b.month !== fMonth) return false;
+      if (fDay && b.date !== fDay) return false;
+      return true;
+    });
+
+    document.getElementById("s-count").innerText = filtered.length;
+    const nums = filtered.map(b => b.no);
+    document.getElementById("s-range").innerText = nums.length ? `${Math.min(...nums)} – ${Math.max(...nums)}` : "-";
+    document.getElementById("s-sales").innerText = "₹" + filtered.reduce((a, b) => a + b.total, 0).toFixed(2);
+    document.getElementById("s-gst").innerText = "₹" + filtered.reduce((a, b) => a + (b.category === "OIL" ? b.gstTotal : 0), 0).toFixed(2);
+
+    document.getElementById("month-summary-body").innerHTML = FY_MONTHS.map(([ym, label]) => {
+      const mb = state.bills.filter(b => b.month === ym);
+      const p = catSummary(mb, "PETROL");
+      const d = catSummary(mb, "DIESEL");
+      const o = catSummary(mb, "OIL");
+      return `<tr>
+        <td><strong>${label}</strong></td>
+        <td>${p.count} (${p.range})</td><td style="text-align:right">₹${p.total.toFixed(2)}</td>
+        <td>${d.count} (${d.range})</td><td style="text-align:right">₹${d.total.toFixed(2)}</td>
+        <td>${o.count} (${o.range})</td><td style="text-align:right">₹${o.total.toFixed(2)}</td>
+        <td style="text-align:right;font-weight:800">₹${(p.total+d.total+o.total).toFixed(2)}</td>
+      </tr>`;
+    }).join("");
+
+    const tbody = document.getElementById("statement-body");
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;color:var(--muted);padding:16px;">No invoices for selected filter</td></tr>';
+    } else {
+      tbody.innerHTML = [...filtered].reverse().map(b => `<tr>
+        <td><strong>${b.category}</strong></td>
+        <td>${b.no}</td>
+        <td>${b.date}</td>
+        <td>${b.staff || "-"}</td>
+        <td>${b.customer}</td>
+        <td>${b.mode}</td>
+        <td style="text-align:right">₹${b.taxable.toFixed(2)}</td>
+        <td style="text-align:right">${b.category === "OIL" ? "₹" + b.gstTotal.toFixed(2) : "-"}</td>
+        <td style="text-align:right;font-weight:700">₹${b.total.toFixed(2)}</td>
+        <td>${b.edited ? `<span class="tag-edited" title="Edited by ${b.lastEditedBy} at ${b.lastEditedAt}">EDITED</span>` : "OK"}</td>
+        <td><button class="btn btn-outline" style="padding:4px 8px;font-size:0.75rem" onclick="editBill('${b.id}')">Edit</button></td>
+      </tr>`).join("");
+    }
+  }
+
+  function renderAudit() {
+    const tbody = document.getElementById("audit-body");
+    if (!state.auditLog.length) {
+      tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:16px;">No edit or activity logs yet</td></tr>';
+      return;
+    }
+    tbody.innerHTML = state.auditLog.map(l => `<tr>
+      <td>${l.time}</td>
+      <td><strong>${l.staff}</strong></td>
+      <td>${l.machine}</td>
+      <td><span class="tag-edited">${l.action}</span></td>
+      <td>${l.ref}</td>
+      <td>${l.details}</td>
+    </tr>`).join("");
+  }
+
+  function saveNextSeries() {
+    const old = { ...state.nextNo };
+    state.nextNo.PETROL = Math.max(1, parseInt(document.getElementById("next-PETROL").value, 10) || 1);
+    state.nextNo.DIESEL = Math.max(1, parseInt(document.getElementById("next-DIESEL").value, 10) || 1);
+    state.nextNo.OIL = Math.max(1, parseInt(document.getElementById("next-OIL").value, 10) || 1);
+    addAudit("SERIES_UPDATED", "ALL", `P:${old.PETROL}→${state.nextNo.PETROL}, D:${old.DIESEL}→${state.nextNo.DIESEL}, O:${old.OIL}→${state.nextNo.OIL}`);
+    syncBillNoInput();
+    alert("Next invoice series saved & logged!");
+  }
+
+  function exportCSV() {
+    if (!state.bills.length) { alert("No invoices to export."); return; }
+    let csv = "Agency,GSTIN,TIN,Category,Invoice No,Date,Month,Staff,Machine,Customer,Cust GSTIN,Mode,Taxable,CGST,SGST,Total GST,Grand Total,Edited\n";
+    state.bills.forEach(b => {
+      csv += `"${AGENCY.name}","${AGENCY.gstin}","${AGENCY.tin}",${b.category},${b.no},${b.date},${b.month},"${b.staff || ""}","${b.machine || ""}","${b.customer}","${b.gstin}",${b.mode},${b.taxable.toFixed(2)},${b.cgst.toFixed(2)},${b.sgst.toFixed(2)},${b.gstTotal.toFixed(2)},${b.total.toFixed(2)},${b.edited ? "YES" : "NO"}\n`;
+    });
+    const blob = new Blob([csv], { type: "text/csv" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Sri_Raj_Guru_Agencies_FY_Apr_Mar_Invoices.csv";
+    a.click();
+  }
+
+  function exportAuditJSON() {
+    const blob = new Blob([JSON.stringify({ agency: AGENCY, auditLog: state.auditLog, invoices: state.bills }, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "Sri_Raj_Guru_Audit_Log.json";
+    a.click();
+  }
+
+  function resetAll() {
+    if (confirm("Reset all invoices & series? This action will be recorded in the Audit Log.")) {
+      addAudit("DATA_RESET", "ALL", `Cleared ${state.bills.length} invoices`);
+      state.nextNo = { PETROL: 1, DIESEL: 1, OIL: 1 };
+      state.bills = [];
+      saveState();
+      syncBillNoInput();
+      renderStatement();
+    }
+  }
+
+  updateAuditBadge();
+  selectCategory("PETROL");
+</script>
+</body>
+</html>
